@@ -19,6 +19,8 @@ func dataType() {
 	var c bool = true
 	var d string = "hello"
 	var e []int = []int{1, 2, 3}
+	arr0 := [...]string{"a", "b", "c"}
+	fmt.Println(arr0)
 	var f map[string]int = map[string]int{"a": 1, "b": 2, "c": 3}
 	var g func() = func() {
 		fmt.Println("hello")
@@ -205,6 +207,112 @@ func dataType() {
 	// int convert to string
 	str8 := strconv.Itoa(1234567890)
 	fmt.Printf("%T: %v\n", str8, str8)
+
+	fmt.Println(`----------------------------数组vs切片详解----------------------------`)
+
+	// 数组和切片的区别
+	fmt.Println("=== 数组 vs 切片的区别 ===")
+
+	// 1. 数组 - 固定长度，值类型
+	var arrDemo1 [3]int = [3]int{1, 2, 3}       // 数组：固定长度3
+	var arrDemo2 [5]int = [5]int{1, 2, 3, 4, 5} // 数组：固定长度5
+	fmt.Printf("arrDemo1类型: %T, 长度: %d, 值: %v\n", arrDemo1, len(arrDemo1), arrDemo1)
+	fmt.Printf("arrDemo2类型: %T, 长度: %d, 值: %v\n", arrDemo2, len(arrDemo2), arrDemo2)
+
+	// 2. 切片 - 动态长度，引用类型
+	var sliceDemo1 []int = []int{1, 2, 3}       // 切片：动态长度
+	var sliceDemo2 []int = []int{1, 2, 3, 4, 5} // 切片：动态长度
+	fmt.Printf("sliceDemo1类型: %T, 长度: %d, 容量: %d, 值: %v\n", sliceDemo1, len(sliceDemo1), cap(sliceDemo1), sliceDemo1)
+	fmt.Printf("sliceDemo2类型: %T, 长度: %d, 容量: %d, 值: %v\n", sliceDemo2, len(sliceDemo2), cap(sliceDemo2), sliceDemo2)
+
+	// 3. 类型不同，不能直接赋值
+	fmt.Println("\n=== 类型兼容性 ===")
+	// arrDemo1 = arrDemo2  // 编译错误：类型不匹配 [3]int vs [5]int
+	// arrDemo1 = sliceDemo1  // 编译错误：类型不匹配 [3]int vs []int
+	// sliceDemo1 = arrDemo1  // 编译错误：类型不匹配 []int vs [3]int
+
+	// 4. 数组是值类型，切片是引用类型
+	fmt.Println("\n=== 值传递 vs 引用传递 ===")
+
+	// 数组值传递
+	arrDemo3 := [3]int{1, 2, 3}
+	arrDemo4 := arrDemo3 // 复制整个数组
+	arrDemo4[0] = 999
+	fmt.Printf("数组值传递 - arrDemo3: %v, arrDemo4: %v\n", arrDemo3, arrDemo4) // arrDemo3不变
+
+	// 切片引用传递
+	sliceDemo3 := []int{1, 2, 3}
+	sliceDemo4 := sliceDemo3 // 复制切片头，但指向同一底层数组
+	sliceDemo4[0] = 999
+	fmt.Printf("切片引用传递 - sliceDemo3: %v, sliceDemo4: %v\n", sliceDemo3, sliceDemo4) // sliceDemo3也变了
+
+	// 5. 内存分配
+	fmt.Println("\n=== 内存分配 ===")
+	fmt.Printf("数组默认值: %v (零值填充)\n", [3]int{})
+	fmt.Printf("切片默认值: %v (nil)\n", []int(nil))
+
+	// 6. 长度和容量
+	fmt.Println("\n=== 长度和容量 ===")
+	arrDemo5 := [3]int{1, 2, 3}
+	sliceDemo5 := make([]int, 3, 10) // 长度3，容量10
+	fmt.Printf("数组只有长度: len=%d\n", len(arrDemo5))
+	fmt.Printf("切片有长度和容量: len=%d, cap=%d\n", len(sliceDemo5), cap(sliceDemo5))
+
+	// 7. 数组转切片
+	fmt.Println("\n=== 数组转切片 ===")
+	arrDemo6 := [5]int{1, 2, 3, 4, 5}
+	sliceDemo6 := arrDemo6[:]   // 数组转切片
+	sliceDemo7 := arrDemo6[1:4] // 数组切片操作
+	fmt.Printf("原数组: %v\n", arrDemo6)
+	fmt.Printf("数组转切片: %v\n", sliceDemo6)
+	fmt.Printf("数组切片操作: %v\n", sliceDemo7)
+
+	// 8. 切片转数组（Go 1.17+）
+	fmt.Println("\n=== 切片转数组 ===")
+	sliceDemo8 := []int{1, 2, 3, 4, 5}
+	var arrDemo7 [3]int = [3]int(sliceDemo8[:3]) // 切片转数组
+	fmt.Printf("切片转数组: %v\n", arrDemo7)
+
+	fmt.Println("\n=== 总结 ===")
+	fmt.Println("数组：固定长度，值类型，只有长度，值传递")
+	fmt.Println("切片：动态长度，引用类型，有长度和容量，引用传递")
+	fmt.Println("切片不是数组，但切片可以基于数组创建")
+
+	fmt.Println(`----------------------------数组赋值示例----------------------------`)
+
+	// 方法1：使用copy函数（最简单且最常用）
+	shortArray := []int{1, 2, 3} // 短数组（切片）
+	longArray := make([]int, 10) // 长数组（切片）
+	copy(longArray, shortArray)  // 将短数组复制到长数组的开头
+	fmt.Printf("方法1 - copy函数: %v\n", longArray)
+
+	// 方法2：使用索引赋值-不推荐,系统推荐copy函数
+	// longArray2 := make([]int, 10)
+	// for i, v := range shortArray {
+	// 	longArray2[i] = v
+	// }
+	// fmt.Printf("方法2 - 索引赋值: %v\n", longArray2)
+
+	// 方法3：使用append函数
+	longArray3 := make([]int, 10)
+	longArray3 = append(longArray3[:0], shortArray...) // 从索引0开始替换
+	fmt.Printf("方法3 - append函数: %v\n", longArray3)
+
+	// 方法4：直接切片赋值（如果目标数组已初始化）
+	longArray4 := make([]int, 10)
+	longArray4 = append(shortArray, longArray4[len(shortArray):]...)
+	fmt.Printf("方法4 - 切片拼接: %v\n", longArray4)
+
+	// 方法5：使用数组（固定长度）的情况
+	var shortArr [3]int = [3]int{1, 2, 3}
+	var longArr [10]int
+	copy(longArr[:], shortArr[:]) // 注意：数组需要先转换为切片
+	fmt.Printf("方法5 - 数组转切片: %v\n", longArr)
+
+	// 方法6：指定起始位置复制
+	longArray5 := make([]int, 10)
+	copy(longArray5[2:], shortArray) // 从索引2开始复制
+	fmt.Printf("方法6 - 指定位置复制: %v\n", longArray5)
 
 	fmt.Println(`----------------------------类型部分结束----------------------------`)
 }
