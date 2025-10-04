@@ -8,6 +8,8 @@ func main() {
 	file()
 	// server()
 	calc()
+	conditionalControl()
+	parallelMechanism()
 
 	// 等待中断信号以优雅地关闭服务器
 	// c := make(chan os.Signal, 1)
